@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hacksonson15.github.io/Pakistans-Chat/sitemap.xml
