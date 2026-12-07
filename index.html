@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080b18">
+<title>Pakistans Chat — Live Chat &amp; Dots &amp; Boxes</title>
+<meta name="description" content="Pakistans Chat — Real-time live chat room with media sharing, voice notes, YouTube mini player, and multiplayer Dots &amp; Boxes 3D.">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pakistans Chat — Live Chat &amp; Dots &amp; Boxes">
+<meta property="og:description" content="Connect, chat in real time, share media, and play Dots &amp; Boxes on Pakistans Chat.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fra.cloud.appwrite.io">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<script src="https://cdn.jsdelivr.net/npm/appwrite@14.0.1"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="login-page" class="card login-card">
+  <div class="brand-lockup">
+    <div class="brand-emblem" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="pcBubble" x1="12" y1="12" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#059669"/>
+          </linearGradient>
+        </defs>
+        <path d="M14 19C14 14.5817 17.5817 11 22 11H42C46.4183 11 50 14.5817 50 19V36C50 40.4183 46.4183 44 42 44H27L16 53V44H22C17.5817 44 14 40.4183 14 36V19Z" fill="url(#pcBubble)"/>
+        <path d="M33.8 18.8C29.4 19.3 26 23 26 27.6C26 32.5 30 36.5 34.9 36.5C37.4 36.5 39.7 35.4 41.3 33.7C39.4 34.2 37.3 33.8 35.7 32.5C33 30.3 32.5 26.3 34.7 23.6C35.6 22.5 36.8 21.7 38.2 21.4C37 19.8 35.5 19 33.8 18.8Z" fill="#ffffff"/>
+        <circle cx="41.4" cy="23.2" r="2.2" fill="#ffffff"/>
+      </svg>
+    </div>
+    <h1 class="brand-title">Pakistans Chat</h1>
+    <p class="brand-tagline">Connect · Live Chat · Play Together</p>
+  </div>
+  <div class="login-divider"></div>
+  <p class="login-prompt">Enter your ID to join the room</p>
+  <div id="user-id" class="fake-input" contenteditable="true" data-placeholder="Enter Your ID" spellcheck="false"></div>
+  <button class="btn-primary-brand" onclick="login()">Enter Pakistans Chat</button>
+</div>
+
+<div id="main-menu" class="card hidden">
+  <h2 id="welcome-text">Welcome</h2>
+  <button onclick="openSecretChat()" style="background:linear-gradient(135deg,#34d399,#059669);box-shadow:0 6px 0 #065f46;color:white;">💬 Chat Room</button>
+  <button onclick="showPage('game-mode-page')">Play Game</button>
+  <button onclick="showPage('settings-page')">Settings</button>
+  <button onclick="quit()" style="color:white; background:linear-gradient(135deg,#ff7798,#db315b); box-shadow:0 6px 0 #8d1d3d;">Quit</button>
+</div>
+
+<div id="game-mode-page" class="card hidden">
+  <h2>Select Game Mode</h2>
+  <button onclick="startComputerGame()">Play Computer</button>
+  <button onclick="openOnlineGridSelect()" style="background:linear-gradient(135deg,#b77cff,#8032ff); box-shadow:0 6px 0 #4f1d9e; color:white;">Play Online</button>
+  <button class="btn-back" onclick="showPage('main-menu')" style="margin-top:12px;">Back to Menu</button>
+</div>
+
+<div id="online-grid-page" class="card hidden">
+  <h2>Select Your Grid</h2>
+  <p style="margin-bottom:14px;">Select your grid size and ask your friend in the chat room to select the same grid size for a match.</p>
+  <div class="grid-choice-list">
+    <button onclick="selectOnlineGrid(3)">Small &mdash; 3 &times; 3</button>
+    <button onclick="selectOnlineGrid(4)">Medium &mdash; 4 &times; 4</button>
+    <button onclick="selectOnlineGrid(5)">Large &mdash; 5 &times; 5</button>
+    <button onclick="selectOnlineGrid(10)">Huge &mdash; 10 &times; 10</button>
+  </div>
+  <button onclick="openSecretChat()" style="background:linear-gradient(135deg,#34d399,#059669);box-shadow:0 6px 0 #065f46;color:white;">&#128172; Go to Chat Room</button>
+  <button class="btn-back" onclick="showPage('game-mode-page')" style="margin-top:12px;">Back</button>
+</div>
+
+<div id="online-search-page" class="card hidden">
+  <h2>Searching Opponent</h2>
+  <div class="spinner"></div>
+  <p id="online-search-text">Searching for an online player with the same grid size...</p>
+  <button class="btn-back" onclick="cancelOnlineSearch()" style="margin-top:20px;">Cancel Search</button>
+</div>
+
+<div id="settings-page" class="card hidden">
+  <h2>Settings</h2>
+  <div class="setting-item toggle-container">
+    <span>Sound Effects</span>
+    <label class="switch">
+      <input type="checkbox" id="sound-toggle" checked>
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="setting-item">
+    <label>Select Your Color:</label>
+    <div class="color-options">
+      <div class="color-btn" style="background:#3295ff" onclick="changeTheme('#3295ff','#080b18', this)"></div>
+      <div class="color-btn" style="background:#a6e3a1" onclick="changeTheme('#a6e3a1','#111b13', this)"></div>
+      <div class="color-btn" style="background:#f38ba8" onclick="changeTheme('#f38ba8','#1f1315', this)"></div>
+      <div class="color-btn" style="background:#fab387" onclick="changeTheme('#fab387','#241a15', this)"></div>
+      <div class="color-btn" style="background:#cba6f7" onclick="changeTheme('#cba6f7','#1b1324', this)"></div>
+    </div>
+  </div>
+  <button class="btn-back" onclick="showPage('main-menu')">Back to Menu</button>
+</div>
+
+<div id="chat-page" class="chat-container hidden">
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="chat-header-left">
+      <div class="chat-avatar">💬</div>
+      <div class="chat-header-info">
+        <span class="chat-header-name">Secret Live Chat</span>
+        <span class="chat-header-sub" id="online-status-btn" onclick="toggleOnlinePopup()" style="cursor:pointer;user-select:none;">● Online</span>
+      </div>
+    </div>
+    <div class="chat-header-actions">
+      <button id="clear-chat-btn" onclick="clearAllChats()" style="width:auto;margin:0;padding:5px 10px;font-size:11px;background:rgba(255,60,60,.15);border:1px solid rgba(255,80,80,.3);color:#ff6b6b;border-radius:16px;">🗑</button>
+      <button id="chat-play-btn" onclick="showPage('game-mode-page')" style="border-radius:16px;">🎮 Play</button>
+    </div>
+  </div>
+  <!-- Messages -->
+  <div id="chat-messages" class="chat-messages"></div>
+  <!-- Typing Indicator -->
+  <div id="typing-indicator" class="typing-indicator hidden" aria-live="polite">
+    <div class="typing-dots" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+    <span id="typing-indicator-text"></span>
+  </div>
+  <!-- Emoji / GIF Picker Panel (inside chat-container, above input) -->
+  <div id="chat-picker-panel" class="chat-picker-panel hidden">
+    <div class="picker-tabs">
+      <div class="picker-tab active" id="tab-emoji" onclick="switchPickerTab('emoji')">😊 Emoji</div>
+      <div class="picker-tab" id="tab-gif" onclick="switchPickerTab('gif')">🎞 GIF</div>
+    </div>
+    <!-- Emoji Tab -->
+    <div class="picker-tab-content active" id="content-emoji"></div>
+    <!-- GIF Tab -->
+    <div class="picker-tab-content" id="content-gif">
+      <div class="gif-search-bar">
+        <input class="gif-search-input" id="gif-search-input" type="text" placeholder="GIFs search karo..." />
+        <button class="chat-icon-btn" style="width:32px;height:32px;font-size:16px;flex-shrink:0;" onclick="searchGifs()">🔍</button>
+      </div>
+      <div class="gif-grid" id="gif-grid">
+        <div class="gif-loading">Trending GIFs load ho rahe hain...</div>
+      </div>
+      <div class="gif-attribution">Powered by GIPHY</div>
+    </div>
+  </div>
+  <!-- Input bar -->
+  <div class="chat-input-wrapper">
+    <div id="recording-indicator" class="recording-indicator hidden">
+      <span class="recording-dot"></span>
+      <span>Recording voice message... release to send</span>
+    </div>
+    <div id="reply-preview-bar" class="reply-preview-bar hidden">
+      <span id="reply-preview-text">Replying to...</span>
+      <span class="cancel-reply-btn" onclick="cancelReply()">✕</span>
+    </div>
+    <div id="chat-form" class="chat-input-area">
+      <button class="chat-emoji-open-btn" type="button" title="Emoji / GIF" onclick="togglePickerPanel()">😊</button>
+      <div id="chat-input" class="fake-input-chat" contenteditable="true" data-placeholder="Type a message..." spellcheck="false"></div>
+      <div class="chat-right-btns">
+        <button class="chat-icon-btn" type="button" title="Voice Message" id="mic-btn" onmousedown="startVoiceRecording()" onmouseup="stopVoiceRecording()" ontouchstart="startVoiceRecording(event)" ontouchend="stopVoiceRecording(event)">🎤</button>
+        <button class="chat-icon-btn" type="button" title="Send Image" id="image-btn" onclick="document.getElementById('image-file-input').click()">🖼️</button>
+        <input type="file" id="image-file-input" accept="image/*" style="display:none" onchange="handleImageFileSelect(this)">
+        <button class="chat-send-btn" type="button" id="chat-send-btn" title="Send">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- YouTube Mini Player -->
+<div id="yt-player" class="yt-player hidden" aria-label="YouTube mini player">
+  <div class="yt-player-bar" id="yt-player-bar">
+    <span class="yt-player-title" id="yt-player-title">▶ YouTube</span>
+    <div class="yt-player-controls">
+      <button type="button" class="yt-btn" id="yt-min-btn" onclick="toggleYouTubeMinimize()" title="Minimize">—</button>
+      <button type="button" class="yt-btn" id="yt-full-btn" onclick="toggleYouTubeFullscreen()" title="Fullscreen">⛶</button>
+      <button type="button" class="yt-btn yt-close" onclick="closeYouTubePlayer()" title="Close">✕</button>
+    </div>
+  </div>
+  <div class="yt-player-body" id="yt-player-body"></div>
+  <div class="yt-minimized-bar hidden" id="yt-minimized-bar" onclick="toggleYouTubeMinimize()">
+    <span>▶ <span id="yt-min-title">YouTube playing…</span></span><span class="yt-min-hint">tap to expand</span>
+  </div>
+</div>
+
+<div id="game-page" class="game-container hidden">
+  <div id="countdown-overlay" class="countdown-overlay hidden">
+    <div id="countdown-text" class="countdown-num">3</div>
+  </div>
+  <div class="game-topbar">
+    <h1>Dots &amp; Boxes</h1>
+    <div class="game-toolbar">
+      <button class="icon-btn" id="restart-icon" title="Restart Game">↻</button>
+      <button class="icon-btn" id="pause-icon" title="Pause Game">⏸</button>
+      <button class="icon-btn" id="settings-icon" title="Settings">⚙</button>
+    </div>
+  </div>
+  <div class="setup-panel">
+    <label for="grid-select">Grid Size</label>
+    <select id="grid-select">
+      <option value="3">Small — 3 × 3</option>
+      <option value="4" selected>Medium — 4 × 4</option>
+      <option value="5">Large — 5 × 5</option>
+      <option value="10">Huge — 10 × 10</option>
+    </select>
+  </div>
+  <div class="scoreboard">
+    <div id="p1-card" class="score-card active-p1">
+      <div class="player-name p1-text" id="player-display-name">You</div>
+      <div id="p1-score" class="score-val">0</div>
+    </div>
+    <div id="ai-card" class="score-card">
+      <div class="player-name ai-text" id="opponent-display-name">CPU</div>
+      <div id="ai-score" class="score-val">0</div>
+    </div>
+  </div>
+  <div id="board-wrapper" class="board-wrapper">
+    <div id="board" class="board grid-4"></div>
+  </div>
+  <div class="controls">
+    <button class="btn-back" onclick="leaveGame()">Back to Menu</button>
+  </div>
+</div>
+
+<div id="game-over-modal" class="modal">
+  <div class="modal-content">
+    <h2 id="winner-title">Game Over</h2>
+    <p id="winner-msg"></p>
+    <button id="modal-reset-btn">Play Again</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

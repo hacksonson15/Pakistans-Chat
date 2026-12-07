@@ -1,0 +1,6 @@
+{
+  "name": "Pakistans Chat",
+  "description": "Pakistans Chat — Real-time live chat room and 3D Dots & Boxes multiplayer web application.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
