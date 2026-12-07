@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-# Replace YOUR-USERNAME and REPO-NAME with your GitHub username and repository name
-Sitemap: https://YOUR-USERNAME.github.io/REPO-NAME/sitemap.xml
